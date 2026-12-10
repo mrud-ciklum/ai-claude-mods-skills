@@ -1,0 +1,9 @@
+{
+  "order": 28,
+  "group": "Conversation",
+  "title": "Answer limit",
+  "summary": "A button by ⋯ in the band: while it is on, the model keeps its answers to one sentence (or the limit you pick); off at the start of every session",
+  "settings": [
+    { "key": "limit", "label": "Limit", "options": ["1 sentence", "3 sentences", "1 paragraph", "5 points"], "default": "1 sentence" }
+  ]
+}

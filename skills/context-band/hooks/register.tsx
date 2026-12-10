@@ -593,6 +593,7 @@ export const register: Register = on => {
     const sections = takePieces(beneath, 'section')
     const meters = takePieces(sections.rest, 'meter')
     const chips = takePieces(meters.rest, 'chip')
+    const controls = takePieces(chips.rest, 'control')
     const compacting = await read($, isCompacting)
     const expanded = await read($, isExpanded)
     const runnersOpen = await read($, isRunnersOpen)
@@ -652,9 +653,13 @@ export const register: Register = on => {
         <Button key="mods" label="Mods" hotkey="m" dimColor onPress={() => closeSections($)} />
       </Box>
     )
-    // With the menu shut, a full window still puts Compact (or its progress) beside ⋯.
+    // The mods' own buttons (the controls slot) come first; with the menu shut, a full window
+    // still puts Compact (or its progress) beside ⋯.
     const menuControls = (
       <Box key="context-band:menu" gap={1} flexShrink={0}>
+        <Box key={CONTROLS_SLOT} gap={1} flexShrink={0}>
+          {[...controls.pieces].sort(byPieceKey) as RenderElement[]}
+        </Box>
         {!menuOpen && (compacting || isUrgent) && compactControl}
         <Button key="band-menu" label="⋯" dimColor={!menuOpen} onPress={() => toggleMenu($)} />
       </Box>
@@ -832,7 +837,7 @@ export const register: Register = on => {
     const meterSlot = (
       <Box key={METERS_SLOT} flexDirection="column">
         {[...meters.pieces].sort(byPieceKey) as RenderElement[]}
-        {chips.rest as RenderElement}
+        {controls.rest as RenderElement}
       </Box>
     )
     const chipSlot = (
@@ -2697,7 +2702,9 @@ function pieceRank(node: unknown, depth = 0): number | undefined {
 // `section:NN:<mod>`. NN is the mod's order, and a slot keeps its pieces in key
 // order. A mod that finds the band in what lies beneath it puts its piece into
 // the slot; one that does not stacks the piece around it, and the band, when it
-// stands outside, moves the stacked pieces into its slots.
+// stands outside, moves the stacked pieces into its slots. CONTROLS_SLOT, at the
+// right end of the line of readings just before ⋯, holds a mod's own small
+// button, keyed `control:NN:<mod>`.
 // When the person set the band's height, the slots sit in a middle keyed
 // `FIT_PREFIX<rows>` that keeps to at most that many rows: a piece put in refits
 // it, what runs past the end leaves from the bottom, and a note keyed
@@ -2709,6 +2716,7 @@ function pieceRank(node: unknown, depth = 0): number | undefined {
 const CHIPS_SLOT = 'context-band:chips'
 const METERS_SLOT = 'context-band:meters'
 const SECTIONS_SLOT = 'context-band:sections'
+const CONTROLS_SLOT = 'context-band:controls'
 const FIT_PREFIX = 'context-band:fit:'
 const NOTE_PREFIX = 'context-band:note:'
 const SHOW_ALL_KEY = 'band-show-all'
@@ -2729,7 +2737,7 @@ function keyOf(node: unknown): string | undefined {
   return typeof key === 'string' ? key : undefined
 }
 
-function pieceKey(kind: 'chip' | 'meter' | 'section', order: number, mod: string): string {
+function pieceKey(kind: 'chip' | 'meter' | 'section' | 'control', order: number, mod: string): string {
   return `${kind}:${String(order).padStart(2, '0')}:${mod}`
 }
 
@@ -2872,7 +2880,7 @@ function trimRows(nodes: readonly unknown[], room: number, columns: number): { k
   let isFull = false
   for (const node of flatNodes(nodes)) {
     const key = keyOf(node)
-    const isSlot = key === CHIPS_SLOT || key === METERS_SLOT || key === SECTIONS_SLOT
+    const isSlot = key === CHIPS_SLOT || key === METERS_SLOT || key === SECTIONS_SLOT || key === CONTROLS_SLOT
     const tree = node as TreeNode
     if (isFull) {
       if (isSlot) {
@@ -3094,7 +3102,7 @@ function bandRowsWord(count: number): string {
 }
 
 // The pieces keyed `<kind>:...` anywhere under `node`, and `node` without them.
-function takePieces(node: unknown, kind: 'chip' | 'meter' | 'section'): { rest: unknown; pieces: unknown[] } {
+function takePieces(node: unknown, kind: 'chip' | 'meter' | 'section' | 'control'): { rest: unknown; pieces: unknown[] } {
   if (typeof node !== 'object' || node === null) {
     return { rest: node, pieces: [] }
   }

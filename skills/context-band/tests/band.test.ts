@@ -973,6 +973,31 @@ test('the band orders the rows of the other mods by their pieces: chips by order
   expect(at('RAM 24%')).toBeLessThan(at('a plain row'))
 })
 
+// A mod's own button, stacked in the band's row the way a mod beneath the band leaves it.
+const CONTROL_ROW = {
+  name: 'some-control',
+  register: (on: On) => {
+    on('ui.render', { component: 'AbovePrompt', plugin: 'context-band' }, async ($, e, next) => {
+      const inner = await next(e)
+      const piece = { type: 'Box' as const, key: 'control:28:some-control', props: { key: 'control:28:some-control' }, children: [{ type: 'Text' as const, children: ['≤ 1 sen'] }] }
+
+      return { type: 'Box' as const, props: { flexDirection: 'column' as const }, children: [piece, inner] }
+    })
+  },
+}
+
+test("a mod's own button joins the readings line just before ⋯", { plugins: [CONTROL_ROW] }, async ($, on) => {
+  answerMeasure(on)
+  await $.session.measure({ ...MEASURED, context: { tokens: 80_000, window: 200_000, percent: 40 } })
+  const ui = await $.ui.mount({ plugin: 'context-band', surface: 'desktop', ...BAND })
+  // In drawing order: the readings, then the mod's piece, then ⋯, all in one row.
+  const drawn = (await ui.findAll({})).filter(found => (found.type === 'Text' && found.text === '≤ 1 sen') || (found.type === 'Button' && found.key === 'band-menu') || (found.type === 'Text' && found.text === 'Context'))
+  // (The Context card, hidden until the pointer is on its chip, comes after.)
+  expect(drawn.map(found => found.text).slice(0, 3)).toEqual(['Context', '≤ 1 sen', '⋯'])
+  const slot = (await ui.findAll({ type: 'Box' })).find(found => found.key === 'context-band:controls')
+  expect(slot?.text).toBe('≤ 1 sen')
+})
+
 // Two tests here checked that the band moved the pieces other mods stacked beneath it into its
 // own line. The engine no longer hands a render hook the rows of other plugins (next(e) answers
 // the engine's own drawing), so each mod's row stands alone and that path never runs.

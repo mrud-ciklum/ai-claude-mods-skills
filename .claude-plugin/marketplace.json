@@ -13,6 +13,11 @@
       "description": "Before a background agent or a workflow starts, shows its prompt in a question and launches it only when the person answers Launch."
     },
     {
+      "name": "answer-limit",
+      "source": "./skills/answer-limit",
+      "description": "A button in the band, just before its menu, that holds the model's answers to one sentence (or the limit picked in the Mods panel) while it is on; off at the start of every session."
+    },
+    {
       "name": "away-ping",
       "source": "./skills/away-ping",
       "description": "Sends a notification through your own channel when an answer ends with a question for you, or when a turn ran longer than the time picked in the Mods panel."

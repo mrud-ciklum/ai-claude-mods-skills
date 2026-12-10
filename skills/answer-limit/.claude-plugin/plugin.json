@@ -1,0 +1,9 @@
+{
+  "name": "answer-limit",
+  "version": "0.1.0",
+  "description": "A button in the band, just before its menu, that holds the model's answers to one sentence (or the limit picked in the Mods panel) while it is on; off at the start of every session.",
+  "author": {
+    "name": "mrud-ciklum"
+  },
+  "types": "./types/index.d.ts"
+}

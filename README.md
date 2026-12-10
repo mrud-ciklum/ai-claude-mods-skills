@@ -45,6 +45,7 @@ a `SKILL.md`) as a skill. Installing means linking these folders there.
 | 25 | `lesson-catcher` | Checks | Lesson catcher | When you correct the model, offers to save the correction as a rule in its memory |
 | 26 | `style-check` | Checks | Style check | Without a model: an answer with an em dash, or not in the language you picked, gets a line under it and a reminder with your next prompt |
 | 27 | `away-ping` | Conversation | Away ping | A notification when an answer ends with a question for you, or after a long turn |
+| 28 | `answer-limit` | Conversation | Answer limit | A button by ⋯ in the band: while it is on, the model keeps its answers to one sentence (or the limit you pick); off at the start of every session |
 
 The Mods panel lists them by group: Readings (above the prompt), Conversation (how the
 conversation looks), Checks (of the answers) and Guards (of what leaves the machine).

@@ -46,12 +46,13 @@ runners, and the slots the other band mods draw into.
 ## For the other band mods
 
 A mod draws into the band by hooking `ui.render` for `AbovePrompt` with `plugin: 'context-band'`
-and putting its piece into one of three slots, with the shared band layout block:
+and putting its piece into one of four slots, with the shared band layout block:
 
 - `CHIPS_SLOT`: the readings line. `placeReadings` puts each reading there as a chip, and its
   card, hidden until the pointer is on the chip, into `METERS_SLOT`.
 - `METERS_SLOT`: under the readings line.
 - `SECTIONS_SLOT`: above the task, for rows such as Sessions, Last time or a failing test run.
+- `CONTROLS_SLOT`: at the right end of the readings line, just before `⋯`, for a mod's own small button (Answer limit's `≤ 1 sen`).
 
 Pieces are keyed by kind, the mod's order and its name (`chip:06:mod-git`), and each slot keeps
 them in key order. At a set height the band keeps to at most that many rows, and a note you can
